@@ -65,13 +65,51 @@ def _import_prompt():
         raise _missing_dep_error("langchain_core") from e
 
 
-def _import_react_agent():
-    try:
-        from langgraph.prebuilt import create_react_agent  # type: ignore
-        return create_react_agent
-    except Exception as e:
-        raise _missing_dep_error("langgraph") from e
+# def _import_react_agent():
+#     try:
+#         from langgraph.prebuilt import create_react_agent  # type: ignore
+#         return create_react_agent
+#     except Exception as e:
+#         raise _missing_dep_error("langgraph") from e
 
+### BEN: THE ABOVE CODE CONTAINS A DEPRICATED IMPORT. REPLACING WITH THE CODE BELOW:
+### --------------------------------------- START OF REPLACEMENT ----------------------------------------
+def _missing_dep_error(dependency: str):
+    """Helper function to create a uniform error message."""
+    return ImportError(
+        f"Could not import {dependency}. "
+        "Please install the required dependencies with `pip install langgraph langchain`."
+    )
+
+
+def _import_react_agent():
+    """
+    Imports the ReAct agent constructor, trying multiple locations 
+    for backwards and forwards compatibility.
+    """
+    try:
+        # 1. Try your original import name
+        from langgraph.prebuilt import create_agent_executor as create_react_agent
+        return create_react_agent
+    
+    except ImportError:
+        # 2. If that fails, try the correct older name
+        try:
+            from langgraph.prebuilt import create_react_agent
+            return create_react_agent
+            
+        except ImportError:
+            # 3. If that fails, try the new canonical location
+            try:
+                # We import the NEW function AS the OLD name
+                from langchain.agents import create_agent as create_react_agent
+                return create_react_agent
+                
+            except ImportError as e:
+                # 4. If all imports fail, raise the final error
+                raise _missing_dep_error("langgraph.prebuilt or langchain.agents") from e
+
+### ---------------------------------------- END OF REPLACEMENT ----------------------------------------
 
 def _import_openai_llm():
     try:

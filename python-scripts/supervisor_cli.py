@@ -33,7 +33,9 @@ def _import_agents():
                 pass
         return run_supervisor, write_debug
     except Exception as e:  # pragma: no cover
-        print(json.dumps({"success": False, "error": f"import_error: {e}"}))
+        print(json.dumps({"success": False, "error": f"import_error: {e}", "exception_type": str(type(e)), "sys_path": sys.path, "python executable": {sys.executable}}), file=sys.stderr)
+        ### debug info
+        #print(f"--- PYTHON EXECUTABLE: {sys.executable} ---", file=sys.stderr)
         sys.exit(1)
 
 

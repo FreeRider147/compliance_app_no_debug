@@ -73,3 +73,5 @@ env/
 # Personal/notes
 user.md
 
+# Ignore all Python temporary debug logs
+python-scripts/tmp_outputs/
